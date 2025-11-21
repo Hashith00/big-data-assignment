@@ -1,0 +1,33 @@
+{
+  "type": "record",
+  "name": "Order",
+  "namespace": "com.big_data_kafka_project.order_service.avro",
+  "doc": "Order event schema",
+  "fields": [
+    {
+      "name": "orderId",
+      "type": "string",
+      "doc": "Unique identifier for the order"
+    },
+    {
+      "name": "productId",
+      "type": "string",
+      "doc": "Unique identifier for the product"
+    },
+    {
+      "name": "productName",
+      "type": "string",
+      "doc": "Name of the product"
+    },
+    {
+      "name": "quantity",
+      "type": "int",
+      "doc": "Quantity of the product ordered"
+    },
+    {
+      "name": "price",
+      "type": "double",
+      "doc": "Price of the product"
+    }
+  ]
+}
