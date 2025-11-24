@@ -82,12 +82,15 @@
 			<artifactId>kafka-streams</artifactId>
 		</dependency>
 
+		<!-- DevTools commented out to avoid classloader issues with Avro -->
+		<!--
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
 			<scope>runtime</scope>
 			<optional>true</optional>
 		</dependency>
+		-->
 		<dependency>
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>

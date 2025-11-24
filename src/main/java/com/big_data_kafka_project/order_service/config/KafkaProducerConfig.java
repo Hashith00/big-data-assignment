@@ -46,10 +46,7 @@ public class KafkaProducerConfig {
         return new DefaultKafkaProducerFactory<>(config);
     }
 
-    /**
-     * Kafka Template - uses Avro serialization with Schema Registry
-     * Used for publishing both orders and statistics
-     */
+
     @Bean
     public KafkaTemplate<String, Object> kafkaTemplate() {
         return new KafkaTemplate<>(producerFactory());

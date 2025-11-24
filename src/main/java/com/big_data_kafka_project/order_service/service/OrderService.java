@@ -7,14 +7,12 @@ import com.big_data_kafka_project.order_service.repository.OrderRepository;
 
 import lombok.extern.slf4j.Slf4j;
 
+import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.Acknowledgment;
-import org.springframework.kafka.support.KafkaHeaders;
-import org.springframework.messaging.handler.annotation.Header;
-import org.springframework.messaging.handler.annotation.Payload;
 import org.springframework.stereotype.Service;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -95,14 +93,14 @@ public class OrderService {
     }
 
     @KafkaListener(topics = "${kafka.topics.order.requested}", groupId = "${spring.kafka.consumer.group-id}")
-    public void handleOrderCreated(
-            @Payload Order order,
-            @Header(KafkaHeaders.RECEIVED_TOPIC) String topic,
-            @Header(KafkaHeaders.RECEIVED_PARTITION) int partition,
-            @Header(KafkaHeaders.OFFSET) long offset,
-            Acknowledgment acknowledgment) {
+    public void handleOrderCreated(ConsumerRecord<String, Order> record, Acknowledgment acknowledgment) {
         
         try {
+            Order order = record.value();
+            String topic = record.topic();
+            int partition = record.partition();
+            long offset = record.offset();
+            
             log.info("Received Order: orderId={}, productId={}, price={}, topic={}, partition={}, offset={}", 
                     order.getOrderId(), order.getProductId(), order.getPrice(), topic, partition, offset);
             
@@ -116,6 +114,7 @@ public class OrderService {
             acknowledgment.acknowledge();
             
         } catch (Exception e) {
+            Order order = record.value();
             log.error("Error processing order: orderId={}, error={}", order.getOrderId(), e.getMessage(), e);
             sendToDeadLetterQueue(order, e);
         }
@@ -138,6 +137,9 @@ public class OrderService {
                     .setProductId(aggregate.getProductId())
                     .setProductName(aggregate.getProductName())
                     .setAveragePrice(aggregate.getAveragePrice())
+                    // set total orders and total revenue so Avro builder has all required fields
+                    .setTotalOrders(aggregate.getOrderCount().get())
+                    .setTotalRevenue(aggregate.getSumOfPrices().get())
                     .setTimestamp(System.currentTimeMillis())
                     .build();
             
@@ -163,7 +165,8 @@ public class OrderService {
     }
 
     @KafkaListener(topics = "${spring.kafka.topic.order.requested.dlq}", groupId = "dlq-processor-group")
-    public void processDlqMessages(@Payload Order order) {
+    public void processDlqMessages(ConsumerRecord<String, Order> record) {
+        Order order = record.value();
         log.info("Processing DLQ message: orderId={}", order.getOrderId());
     }
 
